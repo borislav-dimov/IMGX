@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>IMGX.Infrastructure</RootNamespace>
+    <AssemblyName>IMGX.Infrastructure</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IMGX.Core\IMGX.Core.csproj" />
+    <ProjectReference Include="..\IMGX.Binary\IMGX.Binary.csproj" />
+    <ProjectReference Include="..\IMGX.Forensics\IMGX.Forensics.csproj" />
+    <ProjectReference Include="..\IMGX.Metadata\IMGX.Metadata.csproj" />
+    <ProjectReference Include="..\IMGX.Imaging\IMGX.Imaging.csproj" />
+    <ProjectReference Include="..\IMGX.Documents\IMGX.Documents.csproj" />
+    <ProjectReference Include="..\IMGX.Multimedia\IMGX.Multimedia.csproj" />
+    <ProjectReference Include="..\IMGX.Privacy\IMGX.Privacy.csproj" />
+  </ItemGroup>
+</Project>

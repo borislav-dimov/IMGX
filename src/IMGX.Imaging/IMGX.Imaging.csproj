@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>IMGX.Imaging</RootNamespace>
+    <AssemblyName>IMGX.Imaging</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IMGX.Core\IMGX.Core.csproj" />
+    <ProjectReference Include="..\IMGX.Binary\IMGX.Binary.csproj" />
+  </ItemGroup>
+</Project>

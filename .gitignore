@@ -1,0 +1,16 @@
+# Logs, build outputs, temp files
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+publish/
+artifacts/
+*.db
+*.db-wal
+*.db-shm
+
+# Downloaded third-party binaries (staged via scripts/setup-tools.ps1)
+tools/exiftool/
+tools/ffmpeg/

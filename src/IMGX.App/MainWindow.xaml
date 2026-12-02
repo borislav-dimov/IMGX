@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="IMGX.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ic="using:FluentIcons.WinUI"
+    Title="IMGX">
+
+    <Grid x:Name="RootGrid" Background="{ThemeResource ImgxMainBgBrush}" AllowDrop="True" DragOver="OnGlobalDragOver" Drop="OnGlobalDrop" KeyDown="OnGlobalKeyDown">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="38" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="24" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. Thin Custom Title Bar -->
+        <Grid x:Name="TitleBarGrid" Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,0,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="140" />
+            </Grid.ColumnDefinitions>
+            <Button Click="OnToggleSidebarClick" Background="Transparent" BorderThickness="0" Padding="12,0" Height="36" ToolTipService.ToolTip="Toggle sidebar">
+                <ic:SymbolIcon Symbol="PanelLeft" FontSize="15" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+            </Button>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="4,0,12,0">
+                <Image Source="ms-appx:///Assets/imgx.png" Width="16" Height="16" />
+                <TextBlock Text="IMGX" FontSize="12" FontWeight="Medium" Foreground="{ThemeResource ImgxPrimaryTextBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock x:Name="TitleFileNameText" Grid.Column="2" FontSize="12" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </Grid>
+
+        <!-- 2. Open File Tabs Strip -->
+        <Border x:Name="TabsStripBorder" Grid.Row="1" Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,0,0,1" Visibility="Collapsed">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="TabsPanel" Orientation="Horizontal" Height="30" Padding="6,0" Spacing="2" />
+            </ScrollViewer>
+        </Border>
+
+        <!-- 3. Top Toolbar -->
+        <Border Grid.Row="2" Background="{ThemeResource ImgxMainBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,0,0,1" Padding="10,4">
+            <Grid ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Click="OnOpenFileClick" Style="{StaticResource ImgxFlatButtonStyle}" ToolTipService.ToolTip="Open file (Ctrl+O)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:SymbolIcon Symbol="DocumentAdd" FontSize="13" />
+                        <TextBlock Text="Open file" />
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1" Click="OnOpenFolderClick" Style="{StaticResource ImgxFlatButtonStyle}" ToolTipService.ToolTip="Open folder (Ctrl+Shift+O)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:SymbolIcon Symbol="FolderOpen" FontSize="13" />
+                        <TextBlock Text="Open folder" />
+                    </StackPanel>
+                </Button>
+
+                <TextBox x:Name="ToolbarSearchBox" Grid.Column="2" MaxWidth="340" HorizontalAlignment="Left" Width="280" PlaceholderText="Search active results (Ctrl+Shift+F)..." KeyDown="OnToolbarSearchKeyDown" Style="{StaticResource ImgxFlatTextBoxStyle}" />
+
+                <Button x:Name="ScanBtn" Grid.Column="3" Click="OnRescanClick" Style="{StaticResource ImgxFlatButtonStyle}" ToolTipService.ToolTip="Rescan file (F5)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="13" />
+                        <TextBlock Text="Scan" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="DeepScanBtn" Grid.Column="4" Click="OnDeepScanClick" Style="{StaticResource ImgxFlatButtonStyle}" ToolTipService.ToolTip="Run deep binary scan">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:SymbolIcon Symbol="Search" FontSize="13" />
+                        <TextBlock Text="Deep scan" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="ExportBtn" Grid.Column="5" Click="OnExportClick" Style="{StaticResource ImgxAccentButtonStyle}" ToolTipService.ToolTip="Export report (Ctrl+E)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:SymbolIcon Symbol="ArrowExport" FontSize="13" />
+                        <TextBlock Text="Export" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 4. Main Workspace (Collapsible Sidebar + Content Host) -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="192" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Navigation Sidebar -->
+            <Border Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="TopNavPanel" Padding="6" Spacing="2" />
+                    </ScrollViewer>
+
+                    <StackPanel x:Name="BottomNavPanel" Grid.Row="1" Padding="6" Spacing="2" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,1,0,0" />
+                </Grid>
+            </Border>
+
+            <!-- Workspace View Host -->
+            <ContentControl x:Name="WorkspaceContentHost" Grid.Column="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Grid>
+
+        <!-- 5. Compact Bottom Status Bar -->
+        <Border Grid.Row="4" Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,1,0,0" Padding="10,0">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="120" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="StatusSizeText" Text="-" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusFormatText" Grid.Column="1" Text="-" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusOffsetText" Grid.Column="2" Text="Offset: -" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusMetaCountText" Grid.Column="3" Text="Metadata: 0" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusDurationText" Grid.Column="4" Text="-" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusOpText" Grid.Column="5" Text="Ready" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <ProgressBar x:Name="StatusProgressBar" Grid.Column="6" Height="3" VerticalAlignment="Center" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="0" y="0" width="256" height="256" rx="32" fill="#101010"/>
+  <rect x="20" y="20" width="216" height="216" rx="16" fill="none" stroke="#282828" stroke-width="8"/>
+  <!-- Corner frame ticks -->
+  <path d="M40 76 L40 40 L76 40 M180 40 L216 40 L216 76 M216 180 L216 216 L180 216 M76 216 L40 216 L40 180" fill="none" stroke="#EEEEEE" stroke-width="14" stroke-linecap="square"/>
+  <!-- Monochromatic geometric X with binary split -->
+  <path d="M80 80 L176 176 M176 80 L80 176" stroke="#EEEEEE" stroke-width="20" stroke-linecap="square"/>
+  <!-- Technical crosshair / binary dot -->
+  <rect x="120" y="120" width="16" height="16" fill="#528BFF"/>
+</svg>

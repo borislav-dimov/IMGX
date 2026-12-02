@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMGX Location</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; background: #101010; font-family: 'Segoe UI', sans-serif; }
+    .leaflet-container { background: #101010; }
+    .imgx-marker { width: 14px; height: 14px; background: #528BFF; border: 2px solid #EEEEEE; border-radius: 2px; }
+    .leaflet-control-attribution { background: #141414 !important; color: #999999 !important; font-size: 10px !important; }
+    .leaflet-control-attribution a { color: #528BFF !important; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let map = null;
+    let marker = null;
+    window.setImgxLocation = function (lat, lon, label) {
+      if (typeof L === 'undefined') {
+        document.getElementById('map').innerHTML = '<div style="color:#999;padding:16px;font-size:12px;">Map tiles require active internet access.</div>';
+        return;
+      }
+      if (!map) {
+        map = L.map('map', { zoomControl: true }).setView([lat, lon], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+      } else {
+        map.setView([lat, lon], 14);
+      }
+      if (marker) map.removeLayer(marker);
+      const icon = L.divIcon({ className: 'imgx-marker', iconSize: [14, 14], iconAnchor: [7, 7] });
+      marker = L.marker([lat, lon], { icon: icon }).addTo(map);
+      if (label) marker.bindPopup(label);
+    };
+  </script>
+</body>
+</html>

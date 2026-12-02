@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>IMGX.Metadata</RootNamespace>
+    <AssemblyName>IMGX.Metadata</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IMGX.Core\IMGX.Core.csproj" />
+    <ProjectReference Include="..\IMGX.Binary\IMGX.Binary.csproj" />
+    <ProjectReference Include="..\IMGX.Forensics\IMGX.Forensics.csproj" />
+  </ItemGroup>
+</Project>

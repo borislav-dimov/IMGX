@@ -1,0 +1,101 @@
+<UserControl
+    x:Class="IMGX.App.Views.PrivacyView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{ThemeResource ImgxMainBgBrush}" Padding="12" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="420" />
+            <ColumnDefinition Width="360" MinWidth="300" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: Rule Reasoning + Sensitive Findings -->
+        <Grid RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                <StackPanel Spacing="6">
+                    <Grid>
+                        <TextBlock Text="PRIVACY EXPOSURE CLASSIFICATION" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock x:Name="ExposureLevelBadge" FontSize="13" FontWeight="Medium" HorizontalAlignment="Right" />
+                    </Grid>
+                    <TextBlock x:Name="ExposureSummaryText" FontSize="12" TextWrapping="Wrap" />
+                    <ItemsControl x:Name="TriggeredRulesList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,4">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding Header}" FontSize="12" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding Explanation}" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Grid.Row="1" Text="DETECTED SENSITIVE INFORMATION" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+
+            <Border Grid.Row="2" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4">
+                <Grid>
+                    <TextBlock x:Name="EmptySensitiveText" Text="No sensitive findings recorded." Foreground="{ThemeResource ImgxMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                    <ListView x:Name="SensitiveListView" IsItemClickEnabled="True" ItemClick="OnFindingClicked">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnSpacing="8" Padding="4,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="70" />
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="75" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Severity}" FontSize="11" Foreground="{Binding SeverityBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding InformationType}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding DetectedValue}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Confidence}" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding OffsetDisplay}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxAccentBrush}" HorizontalAlignment="Right" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Right: Remove Metadata & Rescan Verification -->
+        <Border Grid.Column="1" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+            <ScrollViewer>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="REMOVE METADATA (SAFE COPY)" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <TextBlock Text="Creates a separate cleaned copy. Original files are never modified." FontSize="11" Foreground="{ThemeResource ImgxMutedTextBrush}" TextWrapping="Wrap" />
+
+                    <CheckBox x:Name="ChkGps" Content="Remove GPS information" IsChecked="True" FontSize="12" />
+                    <CheckBox x:Name="ChkDevice" Content="Remove device &amp; serial numbers" IsChecked="True" FontSize="12" />
+                    <CheckBox x:Name="ChkAuthor" Content="Remove author &amp; ownership tags" IsChecked="True" FontSize="12" />
+                    <CheckBox x:Name="ChkTimestamps" Content="Remove embedded timestamps" IsChecked="False" FontSize="12" />
+                    <CheckBox x:Name="ChkSoftware" Content="Remove software &amp; encoder tags" IsChecked="False" FontSize="12" />
+                    <CheckBox x:Name="ChkThumbs" Content="Remove embedded thumbnails" IsChecked="True" FontSize="12" />
+                    <CheckBox x:Name="ChkDocProps" Content="Remove document / XMP properties" IsChecked="True" FontSize="12" />
+                    <CheckBox x:Name="ChkAll" Content="Remove all removable metadata" IsChecked="False" FontSize="12" />
+
+                    <Border Style="{StaticResource ImgxDividerStyle}" />
+
+                    <CheckBox x:Name="ChkKeepIcc" Content="Preserve ICC color profile" IsChecked="True" FontSize="12" />
+                    <CheckBox x:Name="ChkKeepOrient" Content="Preserve image orientation" IsChecked="True" FontSize="12" />
+
+                    <Button x:Name="SanitizeBtn" Content="Remove metadata to new copy..." Click="OnSanitizeClick" Style="{StaticResource ImgxAccentButtonStyle}" HorizontalAlignment="Stretch" />
+
+                    <Border Style="{StaticResource ImgxDividerStyle}" />
+
+                    <TextBlock Text="VERIFICATION RESULT" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <TextBlock x:Name="SanitizeResultText" Text="No sanitization run yet." FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

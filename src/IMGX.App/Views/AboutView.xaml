@@ -1,0 +1,39 @@
+<UserControl
+    x:Class="IMGX.App.Views.AboutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Background="{ThemeResource ImgxMainBgBrush}" Padding="24">
+        <StackPanel MaxWidth="680" Spacing="16">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Image Source="ms-appx:///Assets/imgx.png" Width="40" Height="40" />
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="IMGX" FontSize="20" FontWeight="Medium" />
+                    <TextBlock Text="Beyond the pixels." FontSize="12" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="APPLICATION &amp; ENGINE VERSIONS" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <TextBlock x:Name="VersionsText" FontSize="12" FontFamily="{StaticResource ImgxMonoFont}" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="PRIVACY &amp; ANALYSIS GUARANTEES" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource ImgxSecondaryTextBrush}"
+                               Text="IMGX runs completely offline by default. Inspected files are opened read-only and never uploaded. Scripts, macros, and embedded content are never executed. Online map tiles and reverse geocoding require explicit user permission." />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="OPEN-SOURCE COMPONENTS" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <TextBlock FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" TextWrapping="Wrap" Foreground="{ThemeResource ImgxSecondaryTextBrush}"
+                               Text=".NET 10 / Windows App SDK (MIT) | CommunityToolkit.Mvvm (MIT) | ExifTool (Artistic/GPL) | FFmpeg/FFprobe (LGPL/GPL) | SkiaSharp (MIT) | DocumentFormat.OpenXml (MIT) | PdfPig (Apache-2.0) | Microsoft.Data.Sqlite (MIT) | FluentIcons.WinUI (MIT) | Leaflet (BSD-2-Clause)" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

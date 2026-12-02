@@ -1,0 +1,57 @@
+<UserControl
+    x:Class="IMGX.App.Views.HistoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{ThemeResource ImgxMainBgBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox" PlaceholderText="Search local analysis history..." TextChanged="OnFilterChanged" Style="{StaticResource ImgxFlatTextBoxStyle}" />
+            <ToggleButton x:Name="PinnedOnlyToggle" Grid.Column="1" Content="Pinned only" Checked="OnFilterChanged" Unchecked="OnFilterChanged" FontSize="12" Padding="10,4" />
+            <TextBlock x:Name="PrivacyNoticeBadge" Grid.Column="2" Text="Sensitive metadata is not persisted in history" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" Margin="6,0" />
+            <Button Grid.Column="3" Content="Clear history" Click="OnClearHistoryClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+        </Grid>
+
+        <Border Grid.Row="1" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4">
+            <Grid>
+                <TextBlock x:Name="EmptyHistoryText" Text="No history entries." Foreground="{ThemeResource ImgxMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                <ListView x:Name="HistoryListView" IsItemClickEnabled="True" ItemClick="OnItemClick">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="10" Padding="4,5">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding Entry.FileName}" FontSize="12" />
+                                    <TextBlock Text="{Binding AvailabilityDisplay}" FontSize="10" Foreground="{ThemeResource ImgxMutedTextBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding Entry.DetectedFormat}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Entry.PrivacyExposure}" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{Binding DateDisplay}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                                <Button Grid.Column="5" Content="{Binding PinLabel}" Tag="{Binding Entry}" Click="OnTogglePinClick" Style="{StaticResource ImgxFlatButtonStyle}" Padding="8,2" FontSize="11" />
+                                <Button Grid.Column="6" Content="Delete" Tag="{Binding Entry}" Click="OnDeleteEntryClick" Style="{StaticResource ImgxFlatButtonStyle}" Padding="8,2" FontSize="11" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,138 @@
+<UserControl
+    x:Class="IMGX.App.Views.OverviewView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctrl="using:IMGX.App.Controls"
+    xmlns:ic="using:FluentIcons.WinUI">
+    <ScrollViewer Background="{ThemeResource ImgxMainBgBrush}" Padding="16">
+        <Grid ColumnSpacing="16" RowSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="260" />
+                <ColumnDefinition Width="*" MinWidth="360" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Preview + Identity + Hashes -->
+            <StackPanel Spacing="12">
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
+                    <Grid Height="220" Background="{ThemeResource ImgxInputBgBrush}">
+                        <Image x:Name="PreviewImage" Stretch="Uniform" Visibility="Collapsed" />
+                        <StackPanel x:Name="NoPreviewPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                            <ic:SymbolIcon Symbol="Document" FontSize="28" Foreground="{ThemeResource ImgxMutedTextBrush}" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="NoPreviewLabel" Text="No visual preview" FontSize="11" Foreground="{ThemeResource ImgxMutedTextBrush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Primary File Properties -->
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="FILE IDENTITY" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <Grid x:Name="IdentityGrid" RowSpacing="5" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="125" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Cryptographic Fingerprints -->
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="FINGERPRINTS" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <ic:SymbolIcon Symbol="Info" FontSize="12" Foreground="{ThemeResource ImgxMutedTextBrush}"
+                                           ToolTipService.ToolTip="MD5 and SHA-1 are useful for legacy compatibility and identification, but are not suitable for modern cryptographic security verification." />
+                        </StackPanel>
+                        <StackPanel x:Name="HashesPanel" Spacing="4" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Right Column: Breakdown + Technical Properties + Findings + Navigation -->
+            <StackPanel Grid.Column="1" Spacing="12">
+                <!-- Key Status Strip -->
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="PRIVACY EXPOSURE" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock x:Name="PrivacyLevelText" Text="-" FontSize="14" FontWeight="Medium" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="GPS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock x:Name="GpsStatusText" Text="-" FontSize="14" FontWeight="Medium" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="2">
+                            <TextBlock Text="METADATA FIELDS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock x:Name="MetadataCountText" Text="0" FontSize="14" FontFamily="{StaticResource ImgxMonoFont}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Spacing="2">
+                            <TextBlock Text="EMBEDDED OBJECTS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock x:Name="EmbeddedCountText" Text="0" FontSize="14" FontFamily="{StaticResource ImgxMonoFont}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Content Breakdown -->
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="INTERNAL CONTENT BREAKDOWN" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <ctrl:ContentBreakdownBar x:Name="BreakdownBar" />
+                        <ItemsControl x:Name="BreakdownLegend">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="14" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <Border Width="8" Height="8" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding LabelText}" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Capture & Device Properties -->
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="CAPTURE, DEVICE &amp; TIMESTAMPS" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <Grid x:Name="DeviceGrid" RowSpacing="5" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Priority Findings & Direct Navigation -->
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="KEY FINDINGS &amp; INTEGRITY" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                <Button Content="Metadata" Click="NavMetadataClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                                <Button Content="Location" Click="NavLocationClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                                <Button Content="Structure" Click="NavStructureClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                                <Button Content="Deep scan" Click="NavDeepScanClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                                <Button Content="Privacy" Click="NavPrivacyClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel x:Name="FindingsPanel" Spacing="4" />
+                        <TextBlock x:Name="LimitationsText" FontSize="11" Foreground="{ThemeResource ImgxMutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

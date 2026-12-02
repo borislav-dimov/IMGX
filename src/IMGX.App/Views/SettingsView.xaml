@@ -1,0 +1,133 @@
+<UserControl
+    x:Class="IMGX.App.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Background="{ThemeResource ImgxMainBgBrush}" Padding="20">
+        <StackPanel MaxWidth="780" Spacing="16">
+            <TextBlock Text="Settings" Style="{StaticResource ImgxScreenTitleStyle}" />
+
+            <!-- Appearance -->
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="APPEARANCE" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <Grid ColumnSpacing="12">
+                        <TextBlock Text="Theme" VerticalAlignment="Center" />
+                        <ComboBox x:Name="ThemeCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="Dark" Tag="Dark" />
+                            <ComboBoxItem Content="Light" Tag="Light" />
+                            <ComboBoxItem Content="System" Tag="System" />
+                        </ComboBox>
+                    </Grid>
+                    <Grid ColumnSpacing="12">
+                        <TextBlock Text="Accent color" VerticalAlignment="Center" />
+                        <ComboBox x:Name="AccentCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="Cobalt (#528BFF)" Tag="#528BFF" />
+                            <ComboBoxItem Content="Slate (#7A869A)" Tag="#7A869A" />
+                            <ComboBoxItem Content="Emerald (#4CAF78)" Tag="#4CAF78" />
+                            <ComboBoxItem Content="Amber (#D4A64A)" Tag="#D4A64A" />
+                            <ComboBoxItem Content="Crimson (#E05252)" Tag="#E05252" />
+                            <ComboBoxItem Content="Monochrome (#BBBBBB)" Tag="#BBBBBB" />
+                        </ComboBox>
+                    </Grid>
+                    <Grid ColumnSpacing="12">
+                        <TextBlock Text="Interface density" VerticalAlignment="Center" />
+                        <ComboBox x:Name="DensityCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="Compact" Tag="Compact" />
+                            <ComboBoxItem Content="Standard" Tag="Standard" />
+                        </ComboBox>
+                    </Grid>
+                    <ToggleSwitch x:Name="ReducedAnimToggle" Header="Reduced animations" Toggled="OnSettingToggled" />
+                    <Grid ColumnSpacing="12">
+                        <TextBlock Text="Base font size" VerticalAlignment="Center" />
+                        <ComboBox x:Name="FontSizeCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="12 px" Tag="12" />
+                            <ComboBoxItem Content="13 px" Tag="13" />
+                            <ComboBoxItem Content="14 px" Tag="14" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Analysis -->
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="ANALYSIS ENGINE" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <ToggleSwitch x:Name="AutoHashesToggle" Header="Compute cryptographic hashes on file open" Toggled="OnSettingToggled" />
+                    <ToggleSwitch x:Name="AutoDeepToggle" Header="Run Deep Scan automatically on file open" Toggled="OnSettingToggled" />
+                    <Grid>
+                        <TextBlock Text="Batch worker threads" VerticalAlignment="Center" />
+                        <ComboBox x:Name="WorkersCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="2" Tag="2" />
+                            <ComboBoxItem Content="4" Tag="4" />
+                            <ComboBoxItem Content="6" Tag="6" />
+                            <ComboBoxItem Content="8" Tag="8" />
+                        </ComboBox>
+                    </Grid>
+                    <Grid>
+                        <TextBlock Text="Minimum string length" VerticalAlignment="Center" />
+                        <ComboBox x:Name="MinStrCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="4 characters" Tag="4" />
+                            <ComboBoxItem Content="5 characters" Tag="5" />
+                            <ComboBoxItem Content="6 characters" Tag="6" />
+                            <ComboBoxItem Content="8 characters" Tag="8" />
+                        </ComboBox>
+                    </Grid>
+                    <Grid>
+                        <TextBlock Text="Entropy window size" VerticalAlignment="Center" />
+                        <ComboBox x:Name="EntropyWinCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="256 B" Tag="256" />
+                            <ComboBoxItem Content="512 B" Tag="512" />
+                            <ComboBoxItem Content="1024 B" Tag="1024" />
+                            <ComboBoxItem Content="4096 B" Tag="4096" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Privacy -->
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="PRIVACY &amp; NETWORK" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <ToggleSwitch x:Name="SaveHistoryToggle" Header="Save non-sensitive analysis history locally" Toggled="OnSettingToggled" />
+                    <ToggleSwitch x:Name="PrivateSessionToggle" Header="Private session mode (disables history)" Toggled="OnSettingToggled" />
+                    <ToggleSwitch x:Name="OnlineMapsToggle" Header="Allow online map tiles (OpenStreetMap)" Toggled="OnSettingToggled" />
+                    <ToggleSwitch x:Name="ReverseGeoToggle" Header="Allow reverse geocoding (Nominatim)" Toggled="OnSettingToggled" />
+                    <ToggleSwitch x:Name="CleanTempToggle" Header="Clean temporary preview/clipboard files on exit" Toggled="OnSettingToggled" />
+                </StackPanel>
+            </Border>
+
+            <!-- Integration & Tools -->
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="INTEGRATION &amp; EXTERNAL TOOLS" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <ToggleSwitch x:Name="ExplorerMenuToggle" Header="Windows Explorer context menu ('Inspect with IMGX')" Toggled="OnExplorerToggled" />
+                    <TextBlock x:Name="ToolVersionsText" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" TextWrapping="Wrap" />
+                    <Button Content="Refresh tool detection" Click="OnRefreshToolsClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Export & Reset -->
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="14">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="EXPORT &amp; LOCAL DATA" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <Grid>
+                        <TextBlock Text="Default export format" VerticalAlignment="Center" />
+                        <ComboBox x:Name="ExportFmtCombo" HorizontalAlignment="Right" Width="160" SelectionChanged="OnSettingChanged">
+                            <ComboBoxItem Content="JSON" Tag="Json" />
+                            <ComboBoxItem Content="CSV" Tag="Csv" />
+                            <ComboBoxItem Content="TXT" Tag="Txt" />
+                            <ComboBoxItem Content="HTML" Tag="Html" />
+                            <ComboBoxItem Content="PDF" Tag="Pdf" />
+                        </ComboBox>
+                    </Grid>
+                    <ToggleSwitch x:Name="ExcludeSensitiveToggle" Header="Exclude sensitive fields from exports by default" Toggled="OnSettingToggled" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Reset settings" Click="OnResetSettingsClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                        <Button Content="Clear all local data" Click="OnClearAllDataClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                    </StackPanel>
+                    <TextBlock x:Name="SettingsStatusText" FontSize="11" Foreground="{ThemeResource ImgxSuccessBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

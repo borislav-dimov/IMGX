@@ -1,0 +1,118 @@
+<UserControl
+    x:Class="IMGX.App.Views.CompareView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{ThemeResource ImgxMainBgBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- File Selection Bar -->
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="LeftPathBox" IsReadOnly="True" PlaceholderText="Left file..." Style="{StaticResource ImgxFlatTextBoxStyle}" />
+            <Button Grid.Column="1" Content="Select left" Click="OnPickLeftClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+            <TextBox x:Name="RightPathBox" Grid.Column="2" IsReadOnly="True" PlaceholderText="Right file..." Style="{StaticResource ImgxFlatTextBoxStyle}" />
+            <Button Grid.Column="3" Content="Select right" Click="OnPickRightClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+            <Button Grid.Column="4" Content="Compare" Click="OnCompareClick" Style="{StaticResource ImgxAccentButtonStyle}" />
+        </Grid>
+
+        <!-- Summary + Sub-tabs -->
+        <Grid Grid.Row="1" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button x:Name="TabMetaBtn" Content="Metadata diff" Click="OnTabClick" Tag="0" Style="{StaticResource ImgxFlatButtonStyle}" />
+                <Button x:Name="TabImageBtn" Content="Image diff" Click="OnTabClick" Tag="1" Style="{StaticResource ImgxFlatButtonStyle}" />
+                <Button x:Name="TabBinaryBtn" Content="Binary diff" Click="OnTabClick" Tag="2" Style="{StaticResource ImgxFlatButtonStyle}" />
+            </StackPanel>
+            <TextBlock x:Name="CompareSummaryText" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+        </Grid>
+
+        <!-- Panel 0: Metadata Diff -->
+        <Border x:Name="PanelMetaDiff" Grid.Row="2" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4">
+            <ListView x:Name="MetaDiffList" SelectionMode="None">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnSpacing="8" Padding="4,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding ChangeKind}" FontSize="11" Foreground="{Binding KindBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Text="{Binding LeftValue}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="3" Text="{Binding RightValue}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+
+        <!-- Panel 1: Image Diff (Side by Side, Overlay, Pixel Diff) -->
+        <Grid x:Name="PanelImageDiff" Grid.Row="2" RowSpacing="8" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="Overlay opacity:" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                <Slider x:Name="OverlayOpacitySlider" Width="180" Minimum="0" Maximum="100" Value="50" ValueChanged="OnOverlayChanged" />
+                <TextBlock x:Name="VisualSimLabel" FontSize="12" FontFamily="{StaticResource ImgxMonoFont}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid Grid.Row="1" ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" Padding="6">
+                    <Grid>
+                        <Image x:Name="LeftPreviewImg" Stretch="Uniform" />
+                        <Image x:Name="RightOverlayImg" Stretch="Uniform" Opacity="0.5" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" Padding="6">
+                    <Image x:Name="RightPreviewImg" Stretch="Uniform" />
+                </Border>
+                <Border Grid.Column="2" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" Padding="6">
+                    <Image x:Name="DiffPreviewImg" Stretch="Uniform" />
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Panel 2: Binary Diff Regions -->
+        <Border x:Name="PanelBinaryDiff" Grid.Row="2" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Visibility="Collapsed">
+            <ListView x:Name="BinaryDiffList" IsItemClickEnabled="True" ItemClick="OnBinaryDiffClicked">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnSpacing="10" Padding="4,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="95" />
+                                <ColumnDefinition Width="85" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding OffsetHex}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxAccentBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding LengthDisplay}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="2" Text="{Binding LeftHexPreview}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="3" Text="{Binding RightHexPreview}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+    </Grid>
+</UserControl>

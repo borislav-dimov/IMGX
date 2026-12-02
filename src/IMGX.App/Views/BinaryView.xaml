@@ -1,0 +1,166 @@
+<UserControl
+    x:Class="IMGX.App.Views.BinaryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ic="using:FluentIcons.WinUI">
+    <Grid Background="{ThemeResource ImgxMainBgBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="460" />
+            <ColumnDefinition Width="300" MinWidth="240" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Padding="12" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Hex Toolbar -->
+            <Grid ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="135" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="105" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="95" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="OffsetJumpBox" PlaceholderText="Offset (0x...)" KeyDown="OnOffsetKeyDown" Style="{StaticResource ImgxFlatTextBoxStyle}" FontFamily="{StaticResource ImgxMonoFont}" />
+                <Button Grid.Column="1" Content="Go" Click="OnJumpClick" Style="{StaticResource ImgxFlatButtonStyle}" ToolTipService.ToolTip="Jump to offset (Ctrl+G)" />
+
+                <TextBox x:Name="HexSearchBox" Grid.Column="2" PlaceholderText="Search hex (FF D8 FF) or text..." KeyDown="OnSearchKeyDown" Style="{StaticResource ImgxFlatTextBoxStyle}" FontFamily="{StaticResource ImgxMonoFont}" />
+                <ComboBox x:Name="SearchModeCombo" Grid.Column="3" HorizontalAlignment="Stretch" SelectedIndex="0" FontSize="12">
+                    <ComboBoxItem Content="Hex" />
+                    <ComboBoxItem Content="ASCII" />
+                    <ComboBoxItem Content="UTF-8" />
+                    <ComboBoxItem Content="UTF-16 LE" />
+                    <ComboBoxItem Content="UTF-16 BE" />
+                </ComboBox>
+                <Button Grid.Column="4" Content="Find" Click="OnSearchClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="2">
+                    <Button Content="&lt;" Click="OnPrevMatchClick" Style="{StaticResource ImgxFlatButtonStyle}" Padding="7,5" />
+                    <Button Content="&gt;" Click="OnNextMatchClick" Style="{StaticResource ImgxFlatButtonStyle}" Padding="7,5" />
+                </StackPanel>
+
+                <ComboBox x:Name="RowWidthCombo" Grid.Column="6" SelectedIndex="1" SelectionChanged="OnRowWidthChanged" HorizontalAlignment="Stretch" FontSize="12">
+                    <ComboBoxItem Content="8 B/row" Tag="8" />
+                    <ComboBoxItem Content="16 B/row" Tag="16" />
+                    <ComboBoxItem Content="24 B/row" Tag="24" />
+                    <ComboBoxItem Content="32 B/row" Tag="32" />
+                </ComboBox>
+                <ToggleButton x:Name="Utf8ModeToggle" Grid.Column="7" Content="UTF-8" Checked="OnTextModeChanged" Unchecked="OnTextModeChanged" FontSize="11" Padding="8,5" />
+            </Grid>
+
+            <!-- Action & Match Summary Strip -->
+            <Grid Grid.Row="1" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="SelectionSummaryText" Text="Offset: 0x00000000  |  Selection: 1 B" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Content="Copy hex" Click="OnCopyHexClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                    <Button Content="Export range" Click="OnExportRangeClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                    <Button Content="Bookmark" Click="OnAddBookmarkClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Virtualized Hex List -->
+            <Border Grid.Row="2" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1">
+                <ListView x:Name="HexListView" SelectionMode="Single" SelectionChanged="OnRowSelected">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="MinHeight" Value="22" />
+                            <Setter Property="Padding" Value="8,1" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="12" Background="{Binding RowBackground}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="84" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding OffsetHex}" FontFamily="{StaticResource ImgxMonoFont}" FontSize="12" Foreground="{ThemeResource ImgxAccentBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding HexBytes}" FontFamily="{StaticResource ImgxMonoFont}" FontSize="12" Foreground="{ThemeResource ImgxPrimaryTextBrush}" />
+                                <TextBlock Grid.Column="2" Text="{Binding TextColumn}" FontFamily="{StaticResource ImgxMonoFont}" FontSize="12" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Border>
+        </Grid>
+
+        <!-- Right-Hand Data Inspector + Bookmarks -->
+        <Border Grid.Column="1" Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1,0,0,0" Padding="12">
+            <Grid RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="140" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <TextBlock Text="DATA INSPECTOR" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" VerticalAlignment="Center" />
+                    <ToggleButton x:Name="EndianToggle" Content="Little-Endian" HorizontalAlignment="Right" FontSize="11" Padding="8,3" Checked="OnEndianChanged" Unchecked="OnEndianChanged" />
+                </Grid>
+
+                <!-- Range input -->
+                <Grid Grid.Row="1" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="80" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="InspectorOffsetLabel" Text="0x00000000" FontFamily="{StaticResource ImgxMonoFont}" FontSize="12" VerticalAlignment="Center" />
+                    <TextBox x:Name="SelectionLengthBox" Grid.Column="1" Text="16" PlaceholderText="Len" KeyDown="OnLengthKeyDown" Style="{StaticResource ImgxFlatTextBoxStyle}" FontFamily="{StaticResource ImgxMonoFont}" />
+                </Grid>
+
+                <ListView x:Name="InspectorListView" Grid.Row="2" SelectionMode="None">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="MinHeight" Value="24" />
+                            <Setter Property="Padding" Value="2,2" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="105" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding TypeName}" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <TextBlock Grid.Row="3" Text="BOOKMARKS" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                <Border Grid.Row="4" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4">
+                    <ListView x:Name="BookmarksList" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnBookmarkClick">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnSpacing="8" Padding="2,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="80" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding OffsetHex}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxAccentBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

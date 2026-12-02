@@ -1,0 +1,98 @@
+<UserControl
+    x:Class="IMGX.App.Views.StructureView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctrl="using:IMGX.App.Controls">
+    <Grid Background="{ThemeResource ImgxMainBgBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Synchronized Flat Horizontal File Byte Map -->
+        <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
+            <StackPanel Spacing="6">
+                <Grid>
+                    <TextBlock Text="FILE BYTE MAP (CLICK SEGMENT TO INSPECT)" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    <TextBlock x:Name="TotalSizeLabel" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" HorizontalAlignment="Right" />
+                </Grid>
+                <ctrl:FileByteMapBar x:Name="ByteMapBar" />
+            </StackPanel>
+        </Border>
+
+        <!-- Synchronized Tree + Validation & Details -->
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="420" />
+                <ColumnDefinition Width="330" MinWidth="260" />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4">
+                <Grid RowSpacing="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="210" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="75" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="ELEMENT" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="1" Text="START" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="2" Text="SIZE" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="3" Text="DESCRIPTION" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            <TextBlock Grid.Column="4" Text="STATUS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock x:Name="EmptyStructText" Grid.Row="1" Text="No structural parser available for this format. Use Binary view for raw byte inspection." FontSize="12" Foreground="{ThemeResource ImgxMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+
+                    <ListView x:Name="StructureListView" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnNodeSelected">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnSpacing="8" Padding="2,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="210" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="75" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding IndentedName}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{Binding StartHex}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxAccentBrush}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Node.Description}" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Node.Status}" FontSize="11" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- Right Details & Integrity Panel -->
+            <Border Grid.Column="1" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                <ScrollViewer>
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="SELECTED ELEMENT" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock x:Name="DetailTitle" Text="Select a structural element." FontSize="13" FontWeight="Medium" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DetailRanges" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DetailDescription" FontSize="12" Foreground="{ThemeResource ImgxPrimaryTextBrush}" TextWrapping="Wrap" />
+                        <TextBox x:Name="MiniHexPreview" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="110" Style="{StaticResource ImgxFlatTextBoxStyle}" FontFamily="{StaticResource ImgxMonoFont}" />
+                        <Button x:Name="JumpHexBtn" Content="Open in Binary viewer" Click="OnJumpClick" Style="{StaticResource ImgxAccentButtonStyle}" IsEnabled="False" />
+
+                        <Border Style="{StaticResource ImgxDividerStyle}" />
+
+                        <TextBlock Text="STRUCTURAL INTEGRITY &amp; VALIDATION" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <StackPanel x:Name="ValidationListPanel" Spacing="6" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

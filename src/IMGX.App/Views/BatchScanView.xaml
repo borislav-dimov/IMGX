@@ -1,0 +1,108 @@
+<UserControl
+    x:Class="IMGX.App.Views.BatchScanView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{ThemeResource ImgxMainBgBrush}" Padding="12" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Controls Row -->
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FolderPathBox" PlaceholderText="Select folder to scan..." Style="{StaticResource ImgxFlatTextBoxStyle}" />
+            <Button Grid.Column="1" Content="Browse" Click="OnBrowseClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+            <CheckBox x:Name="RecursiveCheck" Grid.Column="2" Content="Recursive" IsChecked="True" FontSize="12" />
+            <TextBox x:Name="ExtFilterBox" Grid.Column="3" PlaceholderText="*.jpg;*.png" Style="{StaticResource ImgxFlatTextBoxStyle}" />
+            <Button x:Name="StartBtn" Grid.Column="4" Content="Start scan" Click="OnStartClick" Style="{StaticResource ImgxAccentButtonStyle}" />
+            <Button x:Name="PauseBtn" Grid.Column="5" Content="Pause" Click="OnPauseClick" IsEnabled="False" Style="{StaticResource ImgxFlatButtonStyle}" />
+            <Button x:Name="CancelBtn" Grid.Column="6" Content="Cancel" Click="OnCancelClick" IsEnabled="False" Style="{StaticResource ImgxFlatButtonStyle}" />
+        </Grid>
+
+        <!-- Filter, Progress & Batch Actions -->
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="160" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="ResultFilterCombo" SelectedIndex="0" SelectionChanged="OnFilterChanged" HorizontalAlignment="Stretch" FontSize="12">
+                <ComboBoxItem Content="All files" />
+                <ComboBoxItem Content="GPS detected" />
+                <ComboBoxItem Content="Moderate/High privacy" />
+                <ComboBoxItem Content="Duplicates (SHA-256)" />
+            </ComboBox>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <ProgressBar x:Name="BatchProgressBar" Minimum="0" Maximum="100" Height="4" />
+                <TextBlock x:Name="BatchStatusText" Text="Ready" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="Export CSV" Click="OnExportCsvClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+            <Button Grid.Column="3" Content="Sanitize batch..." Click="OnBatchSanitizeClick" Style="{StaticResource ImgxFlatButtonStyle}" />
+        </Grid>
+
+        <!-- Results Table -->
+        <Border Grid.Row="2" Background="{ThemeResource ImgxSurfaceBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="1" CornerRadius="4">
+            <Grid RowSpacing="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Background="{ThemeResource ImgxSidebarBgBrush}" BorderBrush="{ThemeResource ImgxBorderBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="85" />
+                            <ColumnDefinition Width="85" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="55" />
+                            <ColumnDefinition Width="85" />
+                            <ColumnDefinition Width="85" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="FILENAME" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="1" Text="FORMAT" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="2" Text="SIZE" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="3" Text="TAGS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="4" Text="GPS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="5" Text="PRIVACY" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="6" Text="STATUS" FontSize="10" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                    </Grid>
+                </Border>
+                <ListView x:Name="BatchListView" Grid.Row="1" IsItemClickEnabled="True" ItemClick="OnItemClick">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="8" Padding="2,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="55" />
+                                    <ColumnDefinition Width="85" />
+                                    <ColumnDefinition Width="85" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Item.FileName}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Item.DetectedFormat}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" />
+                                <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                                <TextBlock Grid.Column="3" Text="{Binding Item.MetadataCount}" FontSize="11" FontFamily="{StaticResource ImgxMonoFont}" />
+                                <TextBlock Grid.Column="4" Text="{Binding GpsDisplay}" FontSize="11" Foreground="{ThemeResource ImgxWarningBrush}" />
+                                <TextBlock Grid.Column="5" Text="{Binding Item.PrivacyExposure}" FontSize="11" Foreground="{Binding PrivacyBrush}" />
+                                <TextBlock Grid.Column="6" Text="{Binding StatusDisplay}" FontSize="11" Foreground="{ThemeResource ImgxSecondaryTextBrush}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
