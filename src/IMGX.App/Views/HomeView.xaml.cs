@@ -96,7 +96,7 @@ public sealed partial class HomeView : UserControl
         if (e.DataView.Contains(StandardDataFormats.StorageItems))
         {
             e.AcceptedOperation = DataPackageOperation.Copy;
-            DropZoneBorder.BorderBrush = _theme.GetBrush(_theme.AccentColor.ToString());
+            DropZoneBorder.BorderBrush = new Microsoft.UI.Xaml.Media.SolidColorBrush(_theme.AccentColor);
         }
     }
 

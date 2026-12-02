@@ -1,7 +1,6 @@
 using IMGX.Core.DesignSystem;
 using IMGX.Core.Enums;
 using IMGX.Core.Models;
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
@@ -47,21 +46,7 @@ public sealed class ThemeService
         AnimationsEnabled = !settings.ReducedAnimations && osAnim;
 
         var res = Application.Current.Resources;
-        SetBrush(res, "ImgxMainBgBrush", CurrentPalette.MainBackground);
-        SetBrush(res, "ImgxSidebarBgBrush", CurrentPalette.SidebarBackground);
-        SetBrush(res, "ImgxSurfaceBrush", CurrentPalette.SecondarySurface);
-        SetBrush(res, "ImgxInputBgBrush", CurrentPalette.InputBackground);
-        SetBrush(res, "ImgxHoverBgBrush", CurrentPalette.HoverSurface);
-        SetBrush(res, "ImgxSelectedBgBrush", CurrentPalette.SelectedSurface);
-        SetBrush(res, "ImgxBorderBrush", CurrentPalette.Border);
-        SetBrush(res, "ImgxPrimaryTextBrush", CurrentPalette.PrimaryText);
-        SetBrush(res, "ImgxSecondaryTextBrush", CurrentPalette.SecondaryText);
-        SetBrush(res, "ImgxMutedTextBrush", CurrentPalette.MutedText);
-        res["ImgxAccentBrush"] = new SolidColorBrush(AccentColor);
-        SetBrush(res, "ImgxErrorBrush", CurrentPalette.Error);
-        SetBrush(res, "ImgxWarningBrush", CurrentPalette.Warning);
-        SetBrush(res, "ImgxSuccessBrush", CurrentPalette.Success);
-
+        UpdateThemeDict(res, CurrentPalette, AccentColor, IsDarkActive ? "Dark" : "Light");
         res["ImgxBaseFontSize"] = settings.BaseFontSize;
 
         if (Application.Current is App app && app.MainWindow?.Content is FrameworkElement root)
@@ -70,6 +55,44 @@ public sealed class ThemeService
         }
 
         ThemeChanged?.Invoke();
+    }
+
+    private static void UpdateThemeDict(ResourceDictionary appRes, ThemePalette pal, Color accent, string dictKey)
+    {
+        UpdateDictionaryBrushes(appRes, pal, accent);
+        foreach (var merged in appRes.MergedDictionaries)
+        {
+            if (merged.ThemeDictionaries.TryGetValue(dictKey, out var obj) && obj is ResourceDictionary themeDict)
+                UpdateDictionaryBrushes(themeDict, pal, accent);
+        }
+    }
+
+    private static void UpdateDictionaryBrushes(ResourceDictionary dict, ThemePalette pal, Color accent)
+    {
+        SetColor(dict, "ImgxMainBgBrush", ParseHex(pal.MainBackground));
+        SetColor(dict, "ImgxSidebarBgBrush", ParseHex(pal.SidebarBackground));
+        SetColor(dict, "ImgxSurfaceBrush", ParseHex(pal.SecondarySurface));
+        SetColor(dict, "ImgxInputBgBrush", ParseHex(pal.InputBackground));
+        SetColor(dict, "ImgxHoverBgBrush", ParseHex(pal.HoverSurface));
+        SetColor(dict, "ImgxSelectedBgBrush", ParseHex(pal.SelectedSurface));
+        SetColor(dict, "ImgxBorderBrush", ParseHex(pal.Border));
+        SetColor(dict, "ImgxPrimaryTextBrush", ParseHex(pal.PrimaryText));
+        SetColor(dict, "ImgxSecondaryTextBrush", ParseHex(pal.SecondaryText));
+        SetColor(dict, "ImgxMutedTextBrush", ParseHex(pal.MutedText));
+        SetColor(dict, "ImgxAccentBrush", accent);
+        SetColor(dict, "ToggleButtonBackgroundChecked", accent);
+        SetColor(dict, "ToggleButtonBackgroundCheckedPointerOver", accent);
+        SetColor(dict, "ImgxErrorBrush", ParseHex(pal.Error));
+        SetColor(dict, "ImgxWarningBrush", ParseHex(pal.Warning));
+        SetColor(dict, "ImgxSuccessBrush", ParseHex(pal.Success));
+    }
+
+    private static void SetColor(ResourceDictionary dict, string key, Color color)
+    {
+        if (dict.TryGetValue(key, out var existing) && existing is SolidColorBrush brush)
+            brush.Color = color;
+        else
+            dict[key] = new SolidColorBrush(color);
     }
 
     public SolidColorBrush GetBrush(string hex) => new(ParseHex(hex));
@@ -85,14 +108,17 @@ public sealed class ThemeService
         _ => GetBrush(IsDarkActive ? "#4A4A4A" : "#A0A0A0")
     };
 
-    private static void SetBrush(ResourceDictionary res, string key, string hex)
-    {
-        res[key] = new SolidColorBrush(ParseHex(hex));
-    }
-
     public static Color ParseHex(string hex)
     {
         hex = hex.Trim().TrimStart('#');
+        if (hex.Length == 8 &&
+            byte.TryParse(hex[..2], System.Globalization.NumberStyles.HexNumber, null, out byte a8) &&
+            byte.TryParse(hex[2..4], System.Globalization.NumberStyles.HexNumber, null, out byte r8) &&
+            byte.TryParse(hex[4..6], System.Globalization.NumberStyles.HexNumber, null, out byte g8) &&
+            byte.TryParse(hex[6..8], System.Globalization.NumberStyles.HexNumber, null, out byte b8))
+        {
+            return Color.FromArgb(a8, r8, g8, b8);
+        }
         if (hex.Length == 6 &&
             byte.TryParse(hex[..2], System.Globalization.NumberStyles.HexNumber, null, out byte r) &&
             byte.TryParse(hex[2..4], System.Globalization.NumberStyles.HexNumber, null, out byte g) &&

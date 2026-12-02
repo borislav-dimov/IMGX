@@ -55,7 +55,16 @@ public sealed class VirtualHexRowList : IList, IReadOnlyList<HexRowItem>
         get
         {
             long rowOff = (long)index * _bytesPerRow;
-            var bytes = _source.ReadBytes(rowOff, _bytesPerRow);
+            byte[] bytes;
+            try
+            {
+                bytes = _source.ReadBytes(rowOff, _bytesPerRow);
+            }
+            catch
+            {
+                bytes = [];
+            }
+
             var hexSb = new StringBuilder(_bytesPerRow * 3 + 2);
             var txtSb = new StringBuilder(_bytesPerRow);
 
@@ -96,8 +105,17 @@ public sealed class VirtualHexRowList : IList, IReadOnlyList<HexRowItem>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     public int Add(object? value) => throw new NotSupportedException();
     public void Clear() => throw new NotSupportedException();
-    public bool Contains(object? value) => false;
-    public int IndexOf(object? value) => -1;
+    public bool Contains(object? value) => IndexOf(value) >= 0;
+    public int IndexOf(object? value)
+    {
+        if (value is HexRowItem item &&
+            long.TryParse(item.OffsetHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out long off))
+        {
+            long idx = off / _bytesPerRow;
+            if (idx >= 0 && idx < Count) return (int)idx;
+        }
+        return -1;
+    }
     public void Insert(int index, object? value) => throw new NotSupportedException();
     public void Remove(object? value) => throw new NotSupportedException();
     public void RemoveAt(int index) => throw new NotSupportedException();
@@ -111,19 +129,25 @@ public sealed partial class BinaryView : UserControl
     private IReadOnlyList<BinarySearchMatch> _matches = [];
     private int _matchIdx = -1;
     private int _bytesPerRow = 16;
+    private bool _initialized;
+    private bool _suppressSelection;
 
     public BinaryView(AppWorkspaceService workspace, ThemeService theme)
     {
         _workspace = workspace;
         _theme = theme;
         InitializeComponent();
-        _bytesPerRow = _workspace.Settings.HexBytesPerRow;
+        _bytesPerRow = Math.Clamp(_workspace.Settings.HexBytesPerRow, 8, 32);
+        RowWidthCombo.SelectedIndex = _bytesPerRow switch { 8 => 0, 24 => 2, 32 => 3, _ => 1 };
+        _initialized = true;
+
         _workspace.HexNavigationRequested += (off, len) => DispatcherQueue.TryEnqueue(() => NavigateToOffset(off, len));
         _workspace.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppWorkspaceService.ActiveTab))
                 DispatcherQueue.TryEnqueue(Refresh);
         };
+        _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(Refresh);
         Loaded += (_, _) => Refresh();
     }
 
@@ -132,11 +156,13 @@ public sealed partial class BinaryView : UserControl
 
     public void Refresh()
     {
+        if (!_initialized) return;
         var tab = _workspace.ActiveTab;
         if (tab?.BinarySource is null)
         {
             HexListView.ItemsSource = null;
             InspectorListView.ItemsSource = null;
+            SelectionSummaryText.Text = "No file opened.";
             return;
         }
 
@@ -158,6 +184,7 @@ public sealed partial class BinaryView : UserControl
 
     public void NavigateToOffset(long offset, long length = 1)
     {
+        if (!_initialized) return;
         var tab = _workspace.ActiveTab;
         if (tab?.BinarySource is null) return;
         tab.SelectedHexOffset = Math.Clamp(offset, 0, Math.Max(0, tab.BinarySource.Length - 1));
@@ -168,11 +195,18 @@ public sealed partial class BinaryView : UserControl
 
     private void ScrollToOffset(long offset)
     {
+        if (!HexListView.IsLoaded) return;
         int row = (int)(offset / _bytesPerRow);
         if (HexListView.ItemsSource is IList list && row >= 0 && row < list.Count)
         {
-            HexListView.SelectedIndex = row;
-            HexListView.ScrollIntoView(list[row], ScrollIntoViewAlignment.Leading);
+            _suppressSelection = true;
+            try
+            {
+                HexListView.SelectedIndex = row;
+                HexListView.ScrollIntoView(list[row], ScrollIntoViewAlignment.Leading);
+            }
+            catch { }
+            finally { _suppressSelection = false; }
         }
     }
 
@@ -192,6 +226,7 @@ public sealed partial class BinaryView : UserControl
 
     private void OnRowSelected(object sender, SelectionChangedEventArgs e)
     {
+        if (!_initialized || _suppressSelection) return;
         var tab = _workspace.ActiveTab;
         if (tab?.BinarySource is null || HexListView.SelectedIndex < 0) return;
         long off = (long)HexListView.SelectedIndex * _bytesPerRow;
@@ -268,6 +303,7 @@ public sealed partial class BinaryView : UserControl
 
     private void OnRowWidthChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (!_initialized) return;
         if (RowWidthCombo.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Tag?.ToString(), out int w))
         {
             _bytesPerRow = w;
@@ -275,9 +311,14 @@ public sealed partial class BinaryView : UserControl
         }
     }
 
-    private void OnTextModeChanged(object sender, RoutedEventArgs e) => Refresh();
+    private void OnTextModeChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized) return;
+        Refresh();
+    }
     private void OnEndianChanged(object sender, RoutedEventArgs e)
     {
+        if (!_initialized) return;
         if (_workspace.ActiveTab is { } tab)
             UpdateInspector(tab.SelectedHexOffset);
     }

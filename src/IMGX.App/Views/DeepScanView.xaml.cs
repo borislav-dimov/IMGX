@@ -22,12 +22,14 @@ public sealed partial class DeepScanView : UserControl
     private byte[] _currentRenderedPng = [];
     private SkiaSharp.SKBitmap? _currentSkBitmap;
     private int _activeSubTab;
+    private bool _initialized;
 
     public DeepScanView(AppWorkspaceService workspace, ThemeService theme)
     {
         _workspace = workspace;
         _theme = theme;
         InitializeComponent();
+        _initialized = true;
         EntropyGraph.OffsetSelected += off => _workspace.JumpToBinaryOffset(off, 64);
         _workspace.ActiveReportUpdated += () => DispatcherQueue.TryEnqueue(Refresh);
         _workspace.PropertyChanged += (_, e) =>
@@ -35,13 +37,20 @@ public sealed partial class DeepScanView : UserControl
             if (e.PropertyName == nameof(AppWorkspaceService.ActiveTab))
                 DispatcherQueue.TryEnqueue(Refresh);
         };
+        _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(Refresh);
         Loaded += (_, _) => Refresh();
     }
 
     public async void Refresh()
     {
+        if (!_initialized) return;
         var r = _workspace.ActiveTab?.Report;
-        if (r is null) return;
+        if (r is null)
+        {
+            DeepScanStatusText.Text = "No file opened.";
+            HighlightSubTab(_activeSubTab);
+            return;
+        }
 
         DeepScanStatusText.Text = r.IsDeepScanCompleted ? "Deep scan complete" : "Initial scan only (click Run deep scan)";
 
@@ -222,6 +231,9 @@ public sealed partial class DeepScanView : UserControl
             btns[i].Background = i == idx
                 ? _theme.GetBrush(_theme.CurrentPalette.SelectedSurface)
                 : _theme.GetBrush(_theme.CurrentPalette.SecondarySurface);
+            btns[i].Foreground = i == idx
+                ? _theme.GetBrush(_theme.CurrentPalette.PrimaryText)
+                : _theme.GetBrush(_theme.CurrentPalette.SecondaryText);
         }
     }
 
@@ -294,7 +306,11 @@ public sealed partial class DeepScanView : UserControl
         await File.WriteAllBytesAsync(outPath, bytes);
     }
 
-    private void OnStringFilterChanged(object sender, RoutedEventArgs e) => ApplyStringFilter();
+    private void OnStringFilterChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized) return;
+        ApplyStringFilter();
+    }
 
     private void ApplyStringFilter()
     {
@@ -327,6 +343,7 @@ public sealed partial class DeepScanView : UserControl
 
     private async void OnEntropyWindowChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (!_initialized) return;
         if (EntropyWindowCombo.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Tag?.ToString(), out int ws))
         {
             _workspace.Settings.EntropyWindowSize = ws;
@@ -335,10 +352,15 @@ public sealed partial class DeepScanView : UserControl
         }
     }
 
-    private void OnEntropyZoomChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e) => RenderEntropyWindow();
+    private void OnEntropyZoomChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (!_initialized) return;
+        RenderEntropyWindow();
+    }
 
     private void RenderEntropyWindow()
     {
+        if (!_initialized) return;
         var ent = _workspace.ActiveTab?.Report?.Entropy;
         if (ent is null) return;
         double start = (EntropyPanSlider?.Value ?? 0) / 100.0;
@@ -346,10 +368,15 @@ public sealed partial class DeepScanView : UserControl
         EntropyGraph.Render(ent.Windows, _theme, start, Math.Min(1.0, start + span));
     }
 
-    private async void OnImageRenderChanged(object sender, SelectionChangedEventArgs e) => await RenderSelectedImageModeAsync();
+    private async void OnImageRenderChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_initialized) return;
+        await RenderSelectedImageModeAsync();
+    }
 
     private async Task RenderSelectedImageModeAsync()
     {
+        if (!_initialized) return;
         var r = _workspace.ActiveTab?.Report;
         if (r is null || !r.Identity.DetectedFormat.SupportsImageForensics || ImageModeCombo.SelectedItem is not ComboBoxItem modeItem)
             return;
@@ -373,6 +400,7 @@ public sealed partial class DeepScanView : UserControl
 
     private void OnZoomActualChanged(object sender, RoutedEventArgs e)
     {
+        if (!_initialized) return;
         ForensicImageCanvas.Stretch = ZoomActualToggle.IsChecked == true ? Stretch.None : Stretch.Uniform;
     }
 

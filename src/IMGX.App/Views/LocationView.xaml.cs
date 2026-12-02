@@ -15,6 +15,7 @@ public sealed partial class LocationView : UserControl
     private readonly ThemeService _theme;
     private readonly ISettingsRepository _settingsRepo;
     private bool _webViewReady;
+    private bool _initialized;
 
     public LocationView(AppWorkspaceService workspace, ThemeService theme, ISettingsRepository settingsRepo)
     {
@@ -22,12 +23,14 @@ public sealed partial class LocationView : UserControl
         _theme = theme;
         _settingsRepo = settingsRepo;
         InitializeComponent();
+        _initialized = true;
         _workspace.ActiveReportUpdated += () => DispatcherQueue.TryEnqueue(Refresh);
         _workspace.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppWorkspaceService.ActiveTab))
                 DispatcherQueue.TryEnqueue(Refresh);
         };
+        _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(Refresh);
         Loaded += (_, _) => Refresh();
     }
 
@@ -124,6 +127,7 @@ public sealed partial class LocationView : UserControl
 
     private async void OnPermissionChanged(object sender, RoutedEventArgs e)
     {
+        if (!_initialized) return;
         bool allowed = OnlineMapToggle.IsChecked == true;
         _workspace.Settings.AllowOnlineMapTiles = allowed;
         ReverseGeocodeBtn.IsEnabled = allowed || _workspace.Settings.AllowReverseGeocoding;

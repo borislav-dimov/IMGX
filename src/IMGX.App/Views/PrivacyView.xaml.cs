@@ -30,6 +30,7 @@ public sealed partial class PrivacyView : UserControl
             if (e.PropertyName == nameof(AppWorkspaceService.ActiveTab))
                 DispatcherQueue.TryEnqueue(Refresh);
         };
+        _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(Refresh);
         Loaded += (_, _) => Refresh();
     }
 

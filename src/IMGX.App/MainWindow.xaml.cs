@@ -25,7 +25,7 @@ public sealed partial class MainWindow : Window
     private readonly ThemeService _theme;
     private readonly IServiceProvider _sp;
     private readonly IEnumerable<IReportExporter> _exporters;
-    private readonly Dictionary<WorkspaceSection, Button> _navButtons = [];
+    private readonly Dictionary<WorkspaceSection, (Button Btn, FluentIcons.WinUI.SymbolIcon Icon, TextBlock Label)> _navButtons = [];
     private readonly List<TextBlock> _navLabels = [];
 
     private static readonly (WorkspaceSection Section, string Label, FluentIcons.Common.Symbol Icon)[] TopNavItems =
@@ -61,6 +61,7 @@ public sealed partial class MainWindow : Window
         _exporters = exporters;
 
         InitializeComponent();
+        RootGrid.RequestedTheme = _theme.IsDarkActive ? ElementTheme.Dark : ElementTheme.Light;
         ConfigureWindowChrome();
         BuildSidebarNav();
 
@@ -75,6 +76,7 @@ public sealed partial class MainWindow : Window
         _workspace.ActiveReportUpdated += () => DispatcherQueue.TryEnqueue(RefreshChromeAndStatus);
         _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(() =>
         {
+            RootGrid.RequestedTheme = _theme.IsDarkActive ? ElementTheme.Dark : ElementTheme.Light;
             ApplyTitleBarColors();
             UpdateNavHighlights();
             RenderTabsStrip();
@@ -158,21 +160,24 @@ public sealed partial class MainWindow : Window
         };
         ToolTipService.SetToolTip(btn, label);
         btn.Click += (_, _) => _workspace.NavigateTo(section);
-        _navButtons[section] = btn;
+        _navButtons[section] = (btn, iconCtrl, textCtrl);
         return btn;
     }
 
     private void UpdateNavHighlights()
     {
-        foreach (var (sec, btn) in _navButtons)
+        foreach (var (sec, item) in _navButtons)
         {
             bool active = sec == _workspace.CurrentSection;
-            btn.Background = active
-                ? _theme.GetBrush(_theme.CurrentPalette.SelectedSurface)
-                : new SolidColorBrush(Colors.Transparent);
-            btn.Foreground = active
+            var fg = active
                 ? _theme.GetBrush(_theme.CurrentPalette.PrimaryText)
                 : _theme.GetBrush(_theme.CurrentPalette.SecondaryText);
+            item.Btn.Background = active
+                ? _theme.GetBrush(_theme.CurrentPalette.SelectedSurface)
+                : new SolidColorBrush(Colors.Transparent);
+            item.Btn.Foreground = fg;
+            item.Icon.Foreground = fg;
+            item.Label.Foreground = fg;
         }
     }
 
@@ -234,6 +239,7 @@ public sealed partial class MainWindow : Window
                 Content = "x",
                 FontSize = 10,
                 Padding = new Thickness(4, 0, 4, 1),
+                Foreground = _theme.GetBrush(_theme.CurrentPalette.SecondaryText),
                 Background = new SolidColorBrush(Colors.Transparent),
                 BorderThickness = new Thickness(0)
             };
@@ -351,6 +357,7 @@ public sealed partial class MainWindow : Window
             Content = panel,
             PrimaryButtonText = "Export",
             CloseButtonText = "Cancel",
+            RequestedTheme = RootGrid.RequestedTheme,
             XamlRoot = RootGrid.XamlRoot
         };
 

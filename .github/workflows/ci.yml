@@ -1,10 +1,14 @@
-name: IMGX CI
+name: IMGX CI & Release
 
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
+
+permissions:
+  contents: write
 
 jobs:
   build-and-test:
@@ -14,8 +18,10 @@ jobs:
         include:
           - platform: x64
             rid: win-x64
+            arch: x64
           - platform: ARM64
             rid: win-arm64
+            arch: arm64
 
     steps:
       - uses: actions/checkout@v4
@@ -38,8 +44,30 @@ jobs:
       - name: Publish Portable Artifact
         run: dotnet publish src/IMGX.App/IMGX.App.csproj -c Release -p:Platform=${{ matrix.platform }} -r ${{ matrix.rid }} --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -o publish/${{ matrix.rid }}
 
-      - name: Upload Artifact
+      - name: Zip Portable Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path "publish/${{ matrix.rid }}/*" -DestinationPath "dist/IMGX-Portable-${{ matrix.arch }}.zip" -Force
+
+      - name: Build Windows Setup Wizard (x64)
+        if: matrix.platform == 'x64'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $ver = if ($env:GITHUB_REF_NAME -match '^v(.+)$') { $matches[1] } else { '1.0.0' }
+          & $iscc "/DMyAppVersion=$ver" "/DPublishDir=$PWD\publish\win-x64" "/DOutputDir=$PWD\dist" "/DArchSuffix=x64" "installer\IMGX.iss"
+
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: IMGX-${{ matrix.rid }}
-          path: publish/${{ matrix.rid }}
+          path: dist/*
+
+      - name: Attach to GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

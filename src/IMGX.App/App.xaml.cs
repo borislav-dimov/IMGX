@@ -24,6 +24,16 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        UnhandledException += (_, e) =>
+        {
+            try
+            {
+                var logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IMGX");
+                Directory.CreateDirectory(logDir);
+                File.AppendAllText(Path.Combine(logDir, "error.log"), $"[{DateTimeOffset.Now:O}] {e.Exception}\n");
+            }
+            catch { }
+        };
         Services = ConfigureServices();
     }
 
@@ -86,6 +96,7 @@ public partial class App : Application
 
         var win = Services.GetRequiredService<MainWindow>();
         CurrentWindow = win;
+        Services.GetRequiredService<ThemeService>().Apply(workspace.Settings);
         win.Closed += (_, _) =>
         {
             if (workspace.Settings.CleanTempFilesOnExit)

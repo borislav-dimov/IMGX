@@ -23,6 +23,7 @@ public sealed partial class BatchScanView : UserControl
     private readonly List<BatchItemResult> _allResults = [];
     private CancellationTokenSource? _cts;
     private volatile bool _paused;
+    private bool _initialized;
 
     public BatchScanView(AppWorkspaceService workspace, ThemeService theme, IAnalysisOrchestrator orchestrator, IMetadataSanitizer sanitizer)
     {
@@ -31,6 +32,8 @@ public sealed partial class BatchScanView : UserControl
         _orchestrator = orchestrator;
         _sanitizer = sanitizer;
         InitializeComponent();
+        _initialized = true;
+        _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(ApplyFilter);
         Loaded += (_, _) =>
         {
             if (!string.IsNullOrWhiteSpace(PendingFolderPath))
@@ -210,10 +213,15 @@ public sealed partial class BatchScanView : UserControl
 
     private void OnCancelClick(object sender, RoutedEventArgs e) => _cts?.Cancel();
 
-    private void OnFilterChanged(object sender, SelectionChangedEventArgs e) => ApplyFilter();
+    private void OnFilterChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_initialized) return;
+        ApplyFilter();
+    }
 
     private void ApplyFilter()
     {
+        if (!_initialized) return;
         int idx = ResultFilterCombo.SelectedIndex;
         var filtered = _allResults.Where(r => idx switch
         {

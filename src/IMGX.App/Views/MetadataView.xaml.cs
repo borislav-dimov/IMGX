@@ -23,18 +23,21 @@ public sealed partial class MetadataView : UserControl
     private readonly AppWorkspaceService _workspace;
     private readonly ThemeService _theme;
     private MetadataField? _selectedField;
+    private bool _initialized;
 
     public MetadataView(AppWorkspaceService workspace, ThemeService theme)
     {
         _workspace = workspace;
         _theme = theme;
         InitializeComponent();
+        _initialized = true;
         _workspace.ActiveReportUpdated += () => DispatcherQueue.TryEnqueue(PopulateGroupsAndFilter);
         _workspace.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(AppWorkspaceService.ActiveTab))
                 DispatcherQueue.TryEnqueue(PopulateGroupsAndFilter);
         };
+        _theme.ThemeChanged += () => DispatcherQueue.TryEnqueue(ApplyFilter);
         Loaded += (_, _) => PopulateGroupsAndFilter();
     }
 
@@ -51,10 +54,15 @@ public sealed partial class MetadataView : UserControl
         ApplyFilter();
     }
 
-    private void OnFilterChanged(object sender, RoutedEventArgs e) => ApplyFilter();
+    private void OnFilterChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized) return;
+        ApplyFilter();
+    }
 
     private void ApplyFilter()
     {
+        if (!_initialized) return;
         var fields = _workspace.ActiveTab?.Report?.Metadata ?? [];
         string query = SearchBox.Text?.Trim() ?? string.Empty;
         string grp = GroupFilterCombo.SelectedItem as string ?? "All";
