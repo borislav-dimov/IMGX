@@ -112,6 +112,7 @@ public partial class App : Application
         win.Activate();
 
         // Open file passed via command-line arguments (Explorer context menu or CLI)
+        // Open file passed via command-line arguments (Explorer context menu or CLI)
         var cmdArgs = Environment.GetCommandLineArgs();
         if (cmdArgs.Length > 1 && File.Exists(cmdArgs[1]))
         {

@@ -151,12 +151,7 @@ public sealed partial class MainWindow : Window
         var btn = new Button
         {
             Content = sp,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Left,
-            Padding = new Thickness(10, 7, 10, 7),
-            BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(4),
-            Background = new SolidColorBrush(Colors.Transparent)
+            Style = (Style)Application.Current.Resources["ImgxNavButtonStyle"]
         };
         ToolTipService.SetToolTip(btn, label);
         btn.Click += (_, _) => _workspace.NavigateTo(section);
